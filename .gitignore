@@ -1,0 +1,6 @@
+/minicc
+/minicc.exe
+*.ys
+*.yo
+*.o
+__pycache__/
