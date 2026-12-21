@@ -2,16 +2,10 @@
 
 **主分支为 `main`。** 功能以 [spec.md](spec.md) 为准，文件分工见 [TASKS.md](TASKS.md)。
 
-## 修改范围
+## 禁止擅自修改的文件
 
-| 负责人 | 可直接修改 |
-|---|---|
-| A · 前端 | `src/main.c`、`src/frontend/`、`Makefile`、`tests/test_frontend.c`、`report/frontend.md` |
-| B · 后端 | `src/backend/`、`tests/test_backend.c`、`experiments/predictions.csv`、`report/backend.md` |
-| C · 测试与整合 | `tests/`、`experiments/` 中除上述文件外的内容，以及 `report/experiments.md`、`README.md`、`report.pdf`、`slides.pdf` |
-
-- 跨模块修改先与负责人确认。`spec.md`、`中间层/`、`TASKS.md`、`AGENTS.md`、`.gitignore` 由三人共同确认。接口变化同步更新调用方和测试。
-- `docs/` 和 `archlab-handout/` 仅供本地参考。不提交课程资料、编译产物、临时文件或密钥。
+- 未经三人一致同意，**任何人不得改动** `spec.md`、`中间层/`、`TASKS.md`、`AGENTS.md`、`.gitignore`。接口变化同步更新调用方和测试。
+- 不得改动 `docs/` 中的课程原件或篡改 `archlab-handout/` 中的参考工具来通过测试。不得提交课程资料、编译产物、临时文件或密钥。
 
 ## Git 流程
 
