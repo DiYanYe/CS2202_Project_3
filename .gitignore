@@ -1,0 +1,42 @@
+# 课程原件和本地 Archlab 工具
+/docs/
+/Lectures/
+/CS2202 Course Project Handout.pdf
+/P1 入门指南：MiniC → Y86-64 编译器.pdf
+/P1-P4 材料清单.txt
+/archlab-handout/
+/archlab-handout.tar
+
+# 编译器、测试可执行文件及构建产物
+/minicc
+/build/
+/tests/test_frontend
+/tests/test_backend
+*.o
+*.d
+*.a
+*.so
+*.out
+*.yo
+/*.ys
+/*.s
+
+# 本地测试与实验记录，保留 experiments/ 下的预测和结果表
+/artifacts/
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+
+# 编辑器临时文件和本地配置
+*~
+*.swp
+*.swo
+.DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
