@@ -1,3 +1,0 @@
-long main() {
-    return 3 + 4;
-}
