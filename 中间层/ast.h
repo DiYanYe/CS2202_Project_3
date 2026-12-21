@@ -6,7 +6,8 @@
 #include <stdint.h>
 
 /* 前后端共用的语法树，见 spec.md 第 3.2 节。
- * 前端建树并管理节点、列表和名字的内存。后端从 AST_PROGRAM 开始只读遍历。
+ * 前端建树，后端从 AST_PROGRAM 开始只读遍历。调用方通过 frontend.h
+ * 的 ast_free 一次释放整棵树，包括节点、列表和名字。
  * 例如 return 3 + 4; 对应的树是
  *
  *       AST_RETURN
@@ -37,8 +38,12 @@ typedef enum {
 typedef struct Ast Ast;
 
 /* 3. 列表按源码顺序排列。空列表的数量为 0，指针可以为 NULL。
- * 每个声明在整个源文件中都有唯一 id。同名的内外层变量使用不同 id。
- * 引用沿用对应声明的 id，寄存器和栈地址由后端分配。 */
+ * 函数、形参、全局和局部标量、数组按声明顺序从 1 连续编号，0 无效。
+ * 同名的内外层变量使用不同 id。引用沿用声明的 id，后端据此分配位置。
+ *
+ * bits 表示结果位宽。变量、数组元素和调用为 64，比较和逻辑运算为 32。
+ * 算术和位运算的 bits 等于 calc_bits。逻辑与、或仍按各自操作数判真并短路。
+ * 即使作为语句，AST_CALL 也保留 64 位结果类型。完整规则见 spec.md 3.2。 */
 struct Ast {
     AstKind kind;
     unsigned line, column;  /* 源码行号、列号，均从 1 开始 */
@@ -70,7 +75,9 @@ struct Ast {
 
         struct {                      /* AST_DECL，如 long a = 3; */
             unsigned id;
-            const Ast *init;          /* 只有全局变量可以省略初值，NULL 表示初值 0 */
+            /* 局部保留表达式。全局为折叠后的 64 位 AST_NUM，
+             * 省略全局初值才用 NULL，表示 0。 */
+            const Ast *init;
             bool is_global;
             const char *name;
         } decl;
@@ -98,7 +105,8 @@ struct Ast {
         const Ast *value;                               /* AST_RETURN，必须有返回值 */
 
         /* 表达式 */
-        int64_t number;                                 /* AST_NUM，负号单独建一元节点 */
+        /* AST_NUM 的源码负号另建一元节点，折叠后的全局初值可以为负。 */
+        int64_t number;
         unsigned id;                                    /* AST_VAR，引用变量或形参 */
         struct { unsigned id; const Ast *index; } array_ref;  /* AST_ARRAY_REF，如 buf[i] */
 
