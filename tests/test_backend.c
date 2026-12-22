@@ -44,7 +44,9 @@ static bool simulate;
 #define BIN(op_, a, b, w) NODE(AST_BINOP, .bits = (w), .calc_bits = 64, .binary = {op_, a, b})
 #define SET(a, b) NODE(AST_ASSIGN, .assign = {a, b})
 #define RET(x) NODE(AST_RETURN, .value = (x))
-#define FUNC(i, nm, block) NODE(AST_FUNC, .func = {.id = (i), .name = (nm), .body = (block)})
+#define FUNC(i, nm, block) \
+    NODE(AST_FUNC, .func = {.name = (nm), .param_count = 0, .body = (block), \
+                            .id = (i), .params = NULL, .local_count = 0})
 
 static char *read_ys(void)
 {
