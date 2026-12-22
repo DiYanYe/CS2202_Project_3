@@ -1,0 +1,17 @@
+program,mode,predicted_saved_cycles,reason
+experiments/benchmarks/cmov.c,--opt=mul,0,128 轮只用按位与、比较和加法，没有常数乘法，指令和停顿不变。
+experiments/benchmarks/cmov.c,--opt=loop,381,假设流水线总是预测跳转，每次误判损失 2 周期。128 次无条件回跳改为 1 次入口跳转，误判从 128 次降至退出时的 1 次，合计省 127+127×2 周期。
+experiments/benchmarks/cmov.c,--opt=cmov,64,阈值为 4，128 次比较中真假各 64 次。条件移动在假时消除一次误判，真时多执行一条指令，净省 64×2−64 周期。
+experiments/benchmarks/cmov.c,-O1,445,循环跳转与累加用的比较分别优化，加载停顿不变，合计省 381+64 周期。
+experiments/benchmarks/loop.c,--opt=mul,0,64 次写入 data[i] 都用三次加法将下标放大 8 倍，各模式的寻址相同，没有可优化的乘法。
+experiments/benchmarks/loop.c,--opt=loop,189,64 次无条件回跳改为 1 次入口跳转，判假退出改为判真回跳后少 63 次误判，加载停顿不变，净省 63+63×2 周期。
+experiments/benchmarks/loop.c,--opt=cmov,0,i < n 的 65 次比较都直接控制循环跳转，无需生成 0 或 1，条件移动不改变指令或误判次数。
+experiments/benchmarks/loop.c,-O1,189,只有循环布局生效，少 63 条跳转和 63 次误判，数组寻址与访存停顿不变，净省 63×3 周期。
+experiments/benchmarks/mixed.c,--opt=mul,14784,每轮仅 data[i] = x * 3 可展开，update 中的 factor 是形参。每次少 456 条指令和 3 次误判，加载停顿不变，32 轮省 32×462 周期。
+experiments/benchmarks/mixed.c,--opt=loop,93,32 次无条件回跳改为 1 次入口跳转，误判从 32 次降至 1 次。通用乘法内部循环不变，净省 31+31×2 周期。
+experiments/benchmarks/mixed.c,--opt=cmov,46,按 64 位回绕计算，data[i] < 0 在第 25 至 29 轮和第 31 轮为真。26 次假各省 2 个误判周期，6 次真各多 1 条指令，净省 26×2−6 周期。
+experiments/benchmarks/mixed.c,-O1,14923,常数乘法、外层循环和负数判断分别节省 14784、93 和 46 周期。函数调用、形参乘法及加载停顿不变，三项相加。
+experiments/benchmarks/mul.c,--opt=mul,29568,不计读取 x 的共有指令，基线每次执行 4 条操作数准备指令、4 条初始化指令、64×7 条循环指令、2 条累加和 1 条结果写回。展开后只需 1 次复制和 2 次加法，加载停顿不变。两次累加和循环退出各少 1 次误判，共省 64×(459−3+3×2) 周期。
+experiments/benchmarks/mul.c,--opt=loop,189,仅改变 main 的 64 轮循环，少 63 条无条件跳转和 63 次误判。scale 内的逐位乘法循环不变，净省 63×3 周期。
+experiments/benchmarks/mul.c,--opt=cmov,0,外层循环比较直接跳转，scale 内部乘法的分支也不生成布尔值，64 次调用均无可替换的比较。
+experiments/benchmarks/mul.c,-O1,29757,64 次常数乘法各省 462 周期，外层循环另省 189 周期，调用与返回停顿不变，合计省 64×462+189 周期。
